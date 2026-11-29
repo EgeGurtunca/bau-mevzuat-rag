@@ -1,4 +1,5 @@
 """FastAPI app: POST /ask, GET /health, GET / (chat page). Run: uvicorn app.api:app --reload"""
+import logging
 import time
 from contextlib import asynccontextmanager
 from typing import Annotated, Literal
@@ -11,6 +12,7 @@ from app import config, llm
 from app.answer import answer
 from app.retrieve import Retriever
 
+log = logging.getLogger(__name__)
 retriever: Retriever | None = None
 
 
@@ -53,6 +55,7 @@ def ask(req: AskRequest) -> AskResponse:
         hits = retriever.search(req.question, mode=req.mode, k=req.k)
         text, cites = answer(req.question, [c for c, _ in hits])
     except Exception as e:
+        log.exception("/ask failed")  # the client only sees the type; the traceback goes to the server log
         raise HTTPException(503, f"Şu an yanıt üretilemiyor: {type(e).__name__}")
     return AskResponse(
         answer=text,
