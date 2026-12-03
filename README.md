@@ -301,7 +301,7 @@ Twelve questions is a small check, but it's one the system was never tuned on.
 pytest
 ```
 
-47 tests, no network: chunking edge cases (transitional articles, appendix cut, duplicate numbers), RRF and the
+48 tests, no network: chunking edge cases (transitional articles, appendix cut, duplicate numbers), RRF and the
 top-hit guarantee, BM25, citation parsing and renumbering, the quote/answer split and the answer check, the API
 with the LLM and retriever mocked, eval metrics and how the judge's verdict is computed.
 

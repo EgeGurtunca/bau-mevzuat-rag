@@ -44,6 +44,16 @@ def test_hybrid_keeps_each_retrievers_top_hit(monkeypatch):
     assert "d:9" in ids and len(ids) == 5 and ids[0] == "d:0"
 
 
+def test_hybrid_keeps_both_top_hits_when_both_fall_out(monkeypatch):
+    many = [Chunk(id=f"d:{i}", doc_title="D", text=f"metin {i}") for i in range(10)]
+    r = Retriever(many, qdrant=None)
+    # 0..6 are in both lists and outscore each retriever's own #1 (8 and 9), so RRF drops both
+    monkeypatch.setattr(r, "dense", lambda q, n=10: [(many[8], 1.0)] + [(many[i], 0.5) for i in range(7)])
+    monkeypatch.setattr(r, "sparse", lambda q, n=10: [(many[9], 5.0)] + [(many[i], 1.0) for i in range(7)])
+    ids = [c.id for c, _ in r.search("x", mode="hybrid", k=5)]
+    assert {"d:8", "d:9"} <= set(ids) and len(ids) == 5 and ids[0] == "d:0"
+
+
 def test_rerank_mode_scores_union_of_candidates(monkeypatch):
     from app import rerank as rerank_mod
     many = [Chunk(id=f"d:{i}", doc_title="D", text=f"metin {i}") for i in range(6)]
