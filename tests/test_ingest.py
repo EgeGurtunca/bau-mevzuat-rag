@@ -19,3 +19,10 @@ def test_read_html_one_line_per_block_with_collapsed_whitespace(tmp_path: Path):
         "<p><span>MADDE 25\n–</span><span> (1) Metin.</span></p><script>x()</script></body></html>",
         encoding="utf-8")
     assert read_text(p) == "Dersten çekilme\nMADDE 25 – (1) Metin."
+
+
+def test_read_txt_in_windows_1254_or_with_a_bom_keeps_turkish_letters(tmp_path: Path):
+    for enc in ("cp1254", "utf-8-sig"):
+        p = tmp_path / f"{enc}.txt"
+        p.write_text("Öğrenci işleri şubesi", encoding=enc)
+        assert read_text(p) == "Öğrenci işleri şubesi"

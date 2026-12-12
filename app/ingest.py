@@ -21,8 +21,16 @@ def read_text(path: Path) -> str:
         from docx import Document
         return "\n".join(p.text for p in Document(str(path)).paragraphs)
     if ext in (".html", ".htm"):
-        return _html_to_text(path.read_text(encoding="utf-8", errors="ignore"))
-    return path.read_text(encoding="utf-8", errors="ignore")
+        return _html_to_text(_decode(path.read_bytes()))
+    return _decode(path.read_bytes())
+
+
+def _decode(raw: bytes) -> str:
+    # utf-8-sig drops Notepad's BOM; an old Turkish file in Windows-1254 used to lose ş, ğ and ı to errors="ignore"
+    try:
+        return raw.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        return raw.decode("cp1254", errors="replace")
 
 
 BLOCK_TAGS = ["p", "li", "h1", "h2", "h3", "h4", "h5", "h6", "tr", "div"]
