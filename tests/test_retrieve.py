@@ -13,6 +13,11 @@ def test_rrf_order():
     assert [i for i, _ in fused] == ["b", "c", "a"]
 
 
+def test_tokenize_turkish_capitals():
+    # "İ".lower() is an i plus a combining dot, which split "İzin" in two; "I".lower() is i, not ı
+    assert tokenize("İzin SINAV") == tokenize("izin sınav") == ["izin", "sınav"]
+
+
 def test_tokenize_turkish_prefix():
     assert tokenize("Sınavlara girmeyen öğrenciler") == ["sınav", "girme", "öğren"]
 

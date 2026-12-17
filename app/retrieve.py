@@ -15,7 +15,8 @@ WORD_RE = re.compile(r"\w+")
 
 def tokenize(text: str) -> list[str]:
     # ponytail: 5-char prefix as a Turkish stemmer; swap for a real stemmer if BM25 recall is the bottleneck
-    return [w[:5] for w in WORD_RE.findall(text.lower())]
+    text = text.replace("İ", "i").replace("I", "ı").lower()  # plain lower() makes "İzin" two words and "SINAV" sinav
+    return [w[:5] for w in WORD_RE.findall(text)]
 
 
 def rrf(rankings: list[list[str]], k: int = 60) -> list[tuple[str, float]]:
